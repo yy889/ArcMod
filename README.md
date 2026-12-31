@@ -1,8 +1,6 @@
 # ArcMod
 
-一个基于 [ArcLib](../ArcLib) 的 Minecraft 1.20.1 Forge 模组开发骨架。
-
-模组使用 Arc 框架（Mindustry 使用的 UI/渲染库）来构建界面，ArcLib 负责把 Arc 移植进 Minecraft。
+ArcMod 是一个 Minecraft 1.20.1 Forge 模组，使用 Arc 框架（Mindustry 的 UI/渲染库）构建界面。ArcLib 负责将 Arc 移植到 Minecraft，本项目通过本地 jar 依赖 ArcLib。
 
 ## 环境要求
 
@@ -14,27 +12,25 @@
 | Gradle | 8.14.4（wrapper 自带） |
 | ArcLib | 1.0.0 |
 
-> 注意：本项目的 wrapper 是 **Gradle 8.14.4**，不是 ArcLib 用的 9.8.0。
-> ForgeGradle 6 的兼容目标是 Gradle 8.x，用 Gradle 9 会出问题。
+项目使用 Gradle 8.14.4 的 wrapper。ForgeGradle 6 面向 Gradle 8.x，不使用 Gradle 9。
 
-## 先决条件：构建 ArcLib
+## 前置条件：构建 ArcLib
 
-本项目通过**本地 jar** 引用 ArcLib，不依赖远程 Maven：
+ArcLib 以本地 jar 的形式通过 `compileOnly` 引入，不来自远程 Maven：
 
 ```groovy
 compileOnly files('../ArcLib/1.20.1/forge/build/libs/arclib-1.20.1-forge-1.0.0.jar')
 ```
 
-所以**必须先构建 ArcLib**（在 ArcMod 的同级目录准备好 ArcLib）：
+默认路径假定 ArcLib 与 ArcMod 位于同一父目录。若 ArcLib 位于其他位置，需修改 `build.gradle` 中的 `arcLibJar` 路径。jar 不存在时，构建会失败并输出构建 ArcLib 的命令。
+
+在 ArcMod 的同级目录准备好 ArcLib 后，先构建 ArcLib：
 
 ```bat
 cd ..\ArcLib
 gradlew.bat -p 1.20.1 :forge:build
 cd ..\ArcMod
 ```
-
-如果你把 ArcLib 移到了别处，改 `build.gradle` 里的 `arcLibJar` 路径即可。
-找不到 jar 时构建会直接报错并提示上述命令。
 
 ## 构建
 
@@ -44,7 +40,7 @@ cd ..\ArcMod
 gradlew.bat build
 ```
 
-产物：`build/libs/arcmod-1.0.0.jar`
+产物为 `build/libs/arcmod-1.0.0.jar`。
 
 ## 开发运行
 
@@ -52,24 +48,33 @@ gradlew.bat build
 gradlew.bat runClient
 ```
 
-会在开发环境中启动 Minecraft 客户端，模组自动加载，可直接测试。
+该命令在开发环境中启动 Minecraft 客户端并加载模组。
 
-## 使用说明
+## 功能
 
-进入游戏后，按 **R 键**（可在「选项 → 控制」里改）打开演示界面。
+### 演示界面
 
-界面演示了 Arc 的常用组件：
+在游戏内按 **R** 键打开演示界面；按键可在「选项 → 控制」中修改。界面由 `DemoScreen` 实现，包含以下 Arc 组件：
 
-| 组件 | 演示内容 |
+| 组件 | 行为 |
 |---|---|
-| `Label` | 文本显示 |
+| `Label` | 显示文本 |
 | `TextButton` | 计数按钮，点击后更新标签 |
 | `CheckBox` | 勾选后启用/禁用滑块 |
-| `Slider` | 拖动改变音量数值 |
+| `Slider` | 拖动调整音量数值 |
 | `TextField` | 输入文字并实时回显 |
-| `Table` | 布局容器（面板居中、控件纵向排列） |
+| `Table` | 布局容器，面板居中、控件纵向排列 |
 
-样式全部来自 ArcLib 的 `ArcStyles`，无需自己准备贴图。
+样式来自 ArcLib 的 `ArcStyles`，不使用额外贴图。
+
+### HUD 叠加层
+
+`HudOverlay` 将面板添加到 ArcLib 的主场景，进入世界后常驻显示：
+
+- 显示当前 FPS 和玩家所在方块的 XYZ 坐标；
+- 首次显示时位于屏幕右下角，可用鼠标左键拖动；
+- 拖动时面板位置限制在窗口范围内；
+- 不在世界（主菜单、加载中）时隐藏。
 
 ## 项目结构
 
@@ -81,9 +86,10 @@ ArcMod/
 ├── gradle/wrapper/                  # Gradle 8.14.4
 └── src/main/
     ├── java/com/example/arcmod/
-    │   ├── ArcMod.java              # 模组主类
-    │   ├── ModKeybinds.java         # R 键绑定
-    │   └── DemoScreen.java          # Arc 界面示例
+    │   ├── ArcMod.java              # 模组主类，注册客户端钩子
+    │   ├── ModKeybinds.java         # R 键绑定，打开演示界面
+    │   ├── DemoScreen.java          # Arc 演示界面
+    │   └── HudOverlay.java          # 可拖动的 FPS / 坐标叠加层
     └── resources/
         ├── META-INF/mods.toml       # 模组元数据（声明依赖 arclib）
         ├── pack.mcmeta
@@ -92,38 +98,22 @@ ArcMod/
 
 ## 修改 Mod ID / 包名
 
-改成你自己的需要同步修改：
-
-| 文件 | 内容 |
+| 文件 | 需同步修改的内容 |
 |---|---|
 | `gradle.properties` | `mod_id`、`mod_name`、`mod_group_id`、`mod_authors` |
-| `build.gradle` | `archivesBaseName`（取自 `mod_id`，通常不用改） |
+| `build.gradle` | `archivesBaseName`（取自 `mod_id`） |
 | `ArcMod.java` | `MOD_ID` 常量、类名 |
-| `ModKeybinds.java` / `DemoScreen.java` | `package` 语句 |
+| `ModKeybinds.java` / `DemoScreen.java` / `HudOverlay.java` | `package` 语句 |
 | `assets/<mod_id>/lang/*.json` | 目录名与 key |
-| `META-INF/mods.toml` | 已用占位符自动填充，无需手改 |
+| `META-INF/mods.toml` | 由 `gradle.properties` 的占位符自动填充 |
 
-## 常见问题
+## 注意事项
 
-**编译报找不到 `arc.*` 类**
+- **找不到 `arc.*` 类**：ArcLib 的 jar 尚未构建，按「前置条件」先构建 ArcLib。
+- **运行时缺少 arclib**：ArcLib 为 `compileOnly`，不包含在 ArcMod 的 jar 中。运行时需将 `arclib-1.20.1-forge-1.0.0.jar` 放入 `mods/`。
+- **首次运行较慢**：ForgeGradle 首次运行需下载并反编译 Minecraft，后续使用缓存。
+- **Gradle 版本不兼容**：使用 `gradlew.bat`（8.14.4），不使用 Gradle 9 的全局安装。
 
-ArcLib 的 jar 还没构建。先跑「先决条件」里的命令。
+## 当前范围
 
-**启动时报缺少 arclib**
-
-ArcLib 是 `compileOnly`，不进你的 jar。正式使用时把
-`arclib-1.20.1-forge-1.0.0.jar` 也放进 `mods/`。
-
-**`runClient` 启动很慢或卡住**
-
-ForgeGradle 首次运行需要下载并反编译 Minecraft，通常 10-20 分钟。
-之后会走缓存。
-
-**Gradle 版本报错 / 插件不兼容**
-
-请用 `.\gradlew.bat`，不要用全局 `gradle`（你机器上是 9.7，与 FG6 不兼容）。
-
-## 未来扩展
-
-结构上已为跨加载器预留：`src/main/java` 放通用代码，
-将来加 Fabric 时新增 `src/fabric/` 源集，并把共用的 Arc 界面代码抽到独立模块。
+目前仅支持 Forge 1.20.1。通用代码位于 `src/main/java`；项目尚未包含其他加载器的源集或构建配置。
