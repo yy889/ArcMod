@@ -114,6 +114,10 @@ ArcMod/
 - **首次运行较慢**：ForgeGradle 首次运行需下载并反编译 Minecraft，后续使用缓存。
 - **Gradle 版本不兼容**：使用 `gradlew.bat`（8.14.4），不使用 Gradle 9 的全局安装。
 
+## 许可证
+
+本项目使用 [Apache License 2.0](LICENSE)。ArcLib 同样使用 Apache-2.0。
+
 ## 当前范围
 
 目前仅支持 Forge 1.20.1。通用代码位于 `src/main/java`；项目尚未包含其他加载器的源集或构建配置。
