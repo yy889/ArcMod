@@ -1,6 +1,6 @@
 # ArcMod
 
-ArcMod 是一个 Minecraft 1.20.1 Forge 模组，使用 Arc 框架（Mindustry 的 UI/渲染库）构建界面。ArcLib 负责将 Arc 移植到 Minecraft，本项目通过本地 jar 依赖 ArcLib。
+ArcMod 是一个 Minecraft 1.20.1 Forge 模组，使用 Arc 框架（Mindustry 的 UI/渲染库）构建界面。[ArcLib](https://github.com/squi2rel/ArcLib) 负责将 Arc 移植到 Minecraft，本项目通过本地 jar 依赖 ArcLib。
 
 ## 环境要求
 
@@ -10,11 +10,11 @@ ArcMod 是一个 Minecraft 1.20.1 Forge 模组，使用 Arc 框架（Mindustry �
 | Forge | 47.4.10 |
 | JDK | 17 |
 | Gradle | 8.14.4（wrapper 自带） |
-| ArcLib | 1.0.0 |
+| [ArcLib](https://github.com/squi2rel/ArcLib) | 1.0.0 |
 
 项目使用 Gradle 8.14.4 的 wrapper。ForgeGradle 6 面向 Gradle 8.x，不使用 Gradle 9。
 
-## 前置条件：构建 ArcLib
+## 前置条件：构建 [ArcLib](https://github.com/squi2rel/ArcLib)
 
 ArcLib 以本地 jar 的形式通过 `compileOnly` 引入，不来自远程 Maven：
 
@@ -116,7 +116,7 @@ ArcMod/
 
 ## 许可证
 
-本项目使用 [Apache License 2.0](LICENSE)。ArcLib 同样使用 Apache-2.0。
+本项目使用 [Apache License 2.0](LICENSE)。[ArcLib](https://github.com/squi2rel/ArcLib) 同样使用 Apache-2.0。
 
 ## 当前范围
 
