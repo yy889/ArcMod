@@ -116,7 +116,9 @@ ArcMod/
 
 ## 许可证
 
-本项目使用 [Apache License 2.0](LICENSE)。[ArcLib](https://github.com/squi2rel/ArcLib) 同样使用 Apache-2.0。
+本项目使用 [GNU General Public License v3.0](LICENSE)（GPL-3.0-only）。
+
+[ArcLib](https://github.com/squi2rel/ArcLib) 使用 Apache-2.0。本项目仅以 `compileOnly` 方式引用 ArcLib，不包含或修改 ArcLib 的代码。
 
 ## 当前范围
 
